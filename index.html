@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clip Layout Clarity Test</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Nunito+Sans:wght@400;600;700;800;900&display=swap');
+
+    :root {
+      --bg: #343434;
+      --panel: #424242;
+      --panel-border: #626262;
+      --panel-divider: #5a5a5a;
+      --text: #ffffff;
+      --muted: #cfcfcf;
+      --accent: #9dcea3;
+      --card-green: #28462f;
+      --card-overlay: rgba(34, 63, 42, 0.76);
+      --used: #516452;
+      --available: #8D948D;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Nunito Sans", Arial, sans-serif;
+    }
+
+    body { background: var(--bg); }
+
+    .fx-page {
+      width: 100%;
+      min-height: 100vh;
+      padding: 24px 18px 32px;
+      background: var(--bg);
+    }
+
+    .fx-container {
+      width: min(100%, 760px);
+      margin: 0 auto;
+    }
+
+    .fx-eyebrow {
+      margin: 0 0 12px;
+      color: var(--accent);
+      font-size: 12px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .fx-title {
+      margin: 0 0 10px;
+      color: var(--text);
+      font-family: "Nunito", "Nunito Sans", Arial, sans-serif;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.03;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+    }
+
+    .fx-subtitle {
+      max-width: 1100px;
+      margin: 0 0 36px;
+      color: var(--muted);
+      font-size: clamp(16px, 1.8vw, 20px);
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .fx-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-bottom: 12px;
+      padding: 24px 28px;
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      background: var(--panel);
+    }
+
+    .fx-step-number {
+      width: 34px;
+      height: 34px;
+      margin-bottom: 12px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: #111;
+      font-family: "Nunito", "Nunito Sans", Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .fx-step-text {
+      margin: 0;
+      max-width: 200px;
+      color: #f4f4f4;
+      font-size: 15px;
+      line-height: 1.35;
+      font-weight: 800;
+    }
+
+    .fx-start-row {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .fx-button {
+      min-height: 42px;
+      padding: 0 14px;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      background: var(--accent);
+      color: #111;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 140ms ease, opacity 140ms ease;
+    }
+
+    .fx-button:hover { opacity: 0.9; }
+    .fx-button:active { transform: scale(0.985); }
+
+    .fx-button.secondary {
+      width: 100%;
+      background: #555;
+      color: #fff;
+      border-color: #707070;
+    }
+
+    .fx-stage { display: none; }
+    .fx-stage.active { display: block; }
+
+    .fx-test-panel {
+      overflow: hidden;
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      background: var(--panel);
+    }
+
+    .fx-panel-title {
+      margin: 0;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--panel-divider);
+      color: #fff;
+      font-size: 14px;
+      line-height: 1.2;
+      font-weight: 900;
+    }
+
+    .fx-card-area {
+      display: flex;
+      justify-content: center;
+      padding: 28px 18px 26px;
+    }
+
+    .fx-clip-card {
+      width: 416px;
+      height: 234px;
+      position: relative;
+      overflow: hidden;
+      flex: 0 0 auto;
+      padding: 18px 22px 22px;
+      border-radius: 18px;
+      color: #fff;
+      background-color: var(--card-green);
+      background-image: linear-gradient(var(--card-overlay), var(--card-overlay)), url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDE2IiBoZWlnaHQ9IjIzNCIgdmlld0JveD0iMCAwIDQxNiAyMzQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIG9wYWNpdHk9IjAuNSI+CjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF8xNjI2Nl8yOTQxKSI+CjxnIG9wYWNpdHk9IjAuNSI+CjxwYXRoIG9wYWNpdHk9IjAuNCIgZD0iTTE0LjM5OTggMjguMzIxMUw3Ljk3MDMgMy41NDg5QzYuNTExOTEgLTIuMDcwMTggOS44NjQ1MiAtNy44NzcwNyAxNS40NiAtOS40MjM2TDQwLjEyOCAtMTYuMjQxNkM0NS43MjM1IC0xNy43ODgxIDUxLjQzOTggLTE0LjQ4NzggNTIuODk4MiAtOC44Njg3Mkw1OS4zMjc3IDE1LjkwMzRDNjAuNzg2MSAyMS41MjI1IDU3LjQzMzUgMjcuMzI5NCA1MS44MzggMjguODc1OUwyNy4xNyAzNS42OTM5QzIxLjU3OTIgMzcuMjMyNCAxNS44NjI4IDMzLjkzMiAxNC4zOTk4IDI4LjMyMTFaIiBmaWxsPSIjOEY4RjhGIi8+CjxwYXRoIGQ9Ik0tMTcuODQxOSAxMDAuODA3TC0yNC4yNzE0IDc2LjAzNDhDLTI1LjcyOTggNzAuNDE1NyAtMjIuMzc3MiA2NC42MDg4IC0xNi43ODE3IDYzLjA2MjNMNy44ODYzMiA1Ni4yNDQzQzEzLjQ4MTggNTQuNjk3OCAxOS4xOTgxIDU3Ljk5ODEgMjAuNjU2NSA2My42MTcyTDI3LjA4NiA4OC4zODkzQzI4LjU0NDQgOTQuMDA4NCAyNS4xOTE4IDk5LjgxNTMgMTkuNTk2MyAxMDEuMzYyTC01LjA3MTc0IDEwOC4xOEMtMTAuNjYyNSAxMDkuNzE4IC0xNi4zNzg5IDEwNi40MTggLTE3Ljg0MTkgMTAwLjgwN1oiIGZpbGw9IiM4RjhGOEYiLz4KPHBhdGggZD0iTTU0LjI4NDIgMTA2Ljk5TDQxLjgyNjkgNTguOTkyOUMzOS42NDA5IDUwLjU3MDYgNDQuNjY5OCA0MS44NjAyIDUzLjA1NjcgMzkuNTQyMkwxMDAuODUyIDI2LjMzMjFDMTA5LjIzOSAyNC4wMTQxIDExNy44MTMgMjguOTY0NSAxMTkuOTk5IDM3LjM4NjhMMTMyLjQ1NiA4NS4zODM3QzEzNC42NDIgOTMuODA1OSAxMjkuNjEzIDEwMi41MTYgMTIxLjIyNyAxMDQuODM0TDczLjQzMTUgMTE4LjA0NEM2NS4wNDQ2IDEyMC4zNjMgNTYuNDcwMSAxMTUuNDEyIDU0LjI4NDIgMTA2Ljk5WiIgZmlsbD0iIzhGOEY4RiIvPgo8cGF0aCBvcGFjaXR5PSIwLjYiIGQ9Ik0yNTguMDcgMjEzLjg2M0wyNDUuMDgzIDE2My44MjRDMjQzLjI1OSAxNTYuNzk3IDI0Ny40NDcgMTQ5LjU0MiAyNTQuNDQgMTQ3LjYxNkwzMDQuMjY5IDEzMy44NDRDMzExLjI1MyAxMzEuOTE0IDMxOC40MDMgMTM2LjA0MSAzMjAuMjIzIDE0My4wNTZMMzMzLjIxMSAxOTMuMDk1QzMzNS4wMjcgMjAwLjExNyAzMzAuODM4IDIwNy4zNzIgMzIzLjg1MyAyMDkuMzAyTDI3NC4wMjUgMjIzLjA3NEMyNjcuMDQgMjI1LjAwNSAyNTkuODkgMjIwLjg3NyAyNTguMDcgMjEzLjg2M1oiIGZpbGw9IiM4RjhGOEYiLz4KPHBhdGggb3BhY2l0eT0iMC41IiBkPSJNMTg0LjA4MiAtMC44NzE1ODdMMTczLjY4NiAtNDAuOTI4MUMxNzEuODU3IC00Ny45NDcxIDE3Ni4wNSAtNTUuMjA5NyAxODMuMDQzIC01Ny4xMzU3TDIyMi45MjcgLTY4LjE1MjNDMjI5LjkxMSAtNzAuMDgyOSAyMzcuMDYxIC02NS45NTUxIDIzOC44ODEgLTU4Ljk0MDhMMjQ5LjI3OCAtMTguODg0M0MyNTEuMTA2IC0xMS44NjUzIDI0Ni45MTMgLTQuNjAyNjUgMjM5LjkyIC0yLjY3NjdMMjAwLjAzMiA4LjM0OEMxOTMuMDQ3IDEwLjI3ODUgMTg1Ljg5OCA2LjE1MDg0IDE4NC4wODIgLTAuODcxNTg3WiIgZmlsbD0iIzhGOEY4RiIvPgo8cGF0aCBvcGFjaXR5PSIwLjQiIGQ9Ik05LjEyMzA4IDE3My45NzlMMy45MjgxNiAxNTMuOTYzQzMuMjAwNjEgMTUxLjE2IDQuODc2OTEgMTQ4LjI1NyA3LjY3Mjk5IDE0Ny40NzdMMjcuNjA0NSAxNDEuOTY4QzMwLjM5NTkgMTQxLjE5NyAzMy4yNTQgMTQyLjg0NyAzMy45ODk2IDE0NS42NTVMMzkuMTg0NSAxNjUuNjdDMzkuOTEyIDE2OC40NzMgMzguMjM1NyAxNzEuMzc3IDM1LjQzOTcgMTcyLjE1NkwxNS41MDgyIDE3Ny42NjVDMTIuNzA0MSAxNzguNDQgOS44NDU5NyAxNzYuNzkgOS4xMjMwOCAxNzMuOTc5WiIgZmlsbD0iIzhGOEY4RiIvPgo8cGF0aCBkPSJNMTczLjI4NiAyMDUuMjIzTDE1Ny43MjEgMTQ1LjI1MkMxNTUuNTM1IDEzNi44MyAxNjAuNTY0IDEyOC4xMiAxNjguOTUgMTI1LjgwMkwyMjguNjY5IDEwOS4yOTZDMjM3LjA1NiAxMDYuOTc4IDI0NS42MyAxMTEuOTI4IDI0Ny44MTYgMTIwLjM1MUwyNjMuMzgxIDE4MC4zMjFDMjY1LjU2NyAxODguNzQ0IDI2MC41MzggMTk3LjQ1NCAyNTIuMTUyIDE5OS43NzJMMTkyLjQzMyAyMTYuMjc4QzE4NC4wNDYgMjE4LjU5NiAxNzUuNDcyIDIxMy42NDUgMTczLjI4NiAyMDUuMjIzWiIgZmlsbD0iIzhGOEY4RiIvPgo8cGF0aCBvcGFjaXR5PSIwLjQiIGQ9Ik05NC45NDcyIDMwNy4xODdMNzIuMjk0MyAyMTkuOTA4QzY5LjM3NzUgMjA4LjY2OSA3Ni4wNzgxIDE5Ny4wNjQgODcuMjY5IDE5My45NzFMMTc0LjE4MiAxNjkuOTQ5QzE4NS4zNzMgMTY2Ljg1NiAxOTYuNzk4IDE3My40NTIgMTk5LjcxNCAxODQuNjlMMjIyLjM2NyAyNzEuOTdDMjI1LjI4NCAyODMuMjA4IDIxOC41ODMgMjk0LjgxMyAyMDcuMzkzIDI5Ny45MDdMMTIwLjQ4IDMyMS45MjhDMTA5LjI4OSAzMjUuMDIxIDk3Ljg1NjEgMzE4LjQyMSA5NC45NDcyIDMwNy4xODdaIiBmaWxsPSIjOEY4RjhGIi8+CjxwYXRoIGQ9Ik00ODAuOSAxODIuMTJMNDU4LjI0NyA5NC44NDAzQzQ1NS4zMyA4My42MDIyIDQ2Mi4wMzEgNzEuOTk2NSA0NzMuMjIyIDY4LjkwMzRMNTYwLjEzNSA0NC44ODE2QzU3MS4zMjYgNDEuNzg4NSA1ODIuNzUgNDguMzg0NiA1ODUuNjY3IDU5LjYyMjdMNjA4LjMyIDE0Ni45MDJDNjExLjIzNyAxNTguMTQxIDYwNC41MzYgMTY5Ljc0NiA1OTMuMzQ1IDE3Mi44MzlMNTA2LjQzMiAxOTYuODYxQzQ5NS4yNDkgMTk5Ljk1OSA0ODMuODE3IDE5My4zNTggNDgwLjkgMTgyLjEyWiIgZmlsbD0iIzhGOEY4RiIvPgo8cGF0aCBvcGFjaXR5PSIwLjQiIGQ9Ik0zNzUuMDE1IDE2MC43MTVMMzU3LjQxNSA5Mi45MDU5QzM1NC40OTkgODEuNjY3NyAzNjEuMTk5IDcwLjA2MiAzNzIuMzkgNjYuOTY4OUw0MzkuOTE1IDQ4LjMwNThDNDUxLjEwNSA0NS4yMTI4IDQ2Mi41MyA1MS44MDg4IDQ2NS40NDcgNjMuMDQ3TDQ4My4wNDcgMTMwLjg1N0M0ODUuOTYzIDE0Mi4wOTUgNDc5LjI2MyAxNTMuNyA0NjguMDcyIDE1Ni43OTNMNDAwLjU0NyAxNzUuNDU3QzM4OS4zNTYgMTc4LjU1IDM3Ny45MjQgMTcxLjk0OSAzNzUuMDE1IDE2MC43MTVaIiBmaWxsPSIjOEY4RjhGIi8+CjxwYXRoIGQ9Ik0yNDcuNzUxIDM1LjUwMkwyMzAuMTUyIC0zMi4zMDc1QzIyNy4yMzUgLTQzLjU0NTcgMjMzLjkzNSAtNTUuMTUxNCAyNDUuMTI2IC01OC4yNDQ0TDMxMi42NTEgLTc2LjkwNzVDMzIzLjg0MiAtODAuMDAwNiAzMzUuMjY3IC03My40MDQ1IDMzOC4xODMgLTYyLjE2NjRMMzU1Ljc3NSA1LjYzODUyQzM1OC42OTIgMTYuODc2NyAzNTEuOTkxIDI4LjQ4MjQgMzQwLjggMzEuNTc1NEwyNzMuMjc2IDUwLjIzODVDMjYyLjA5MyA1My4zMzYyIDI1MC42NiA0Ni43MzU1IDI0Ny43NTEgMzUuNTAyWiIgZmlsbD0iIzhGOEY4RiIvPgo8cGF0aCBvcGFjaXR5PSIwLjQiIGQ9Ik0zODIuODQzIDM3OS4wNzlMMzU3LjUxMyAyODEuNDg4QzM1NC41OTcgMjcwLjI0OSAzNjEuMjk3IDI1OC42NDQgMzcyLjQ4OCAyNTUuNTUxTDQ2OS42NyAyMjguNjkxQzQ4MC44NjEgMjI1LjU5NyA0OTIuMjg1IDIzMi4xOTQgNDk1LjIwMiAyNDMuNDMyTDUyMC41MzIgMzQxLjAyNEM1MjMuNDQ4IDM1Mi4yNjIgNTE2Ljc0OCAzNjMuODY3IDUwNS41NTcgMzY2Ljk2TDQwOC4zNzUgMzkzLjgyMUMzOTcuMTg5IDM5Ni45MDYgMzg1Ljc1NiAzOTAuMzA1IDM4Mi44NDMgMzc5LjA3OVoiIGZpbGw9IiM4RjhGOEYiLz4KPHBhdGggZD0iTTI3My41MTcgNDkzLjM0OUwyMzcuNTgyIDM1NC44NjhDMjMzLjkzNyAzNDAuODI3IDI0Mi4zMTkgMzI2LjMxIDI1Ni4zMDEgMzIyLjQ0NUwzOTQuMjA1IDI4NC4zM0M0MDguMTg3IDI4MC40NjUgNDIyLjQ3OCAyODguNzE2IDQyNi4xMjIgMzAyLjc1OEw0NjIuMDY2IDQ0MS4yNDNDNDY1LjcxIDQ1NS4yODUgNDU3LjMyOCA0NjkuODAyIDQ0My4zNDYgNDczLjY2NkwzMDUuNDM0IDUxMS43NzdDMjkxLjQ1MiA1MTUuNjQyIDI3Ny4xNjEgNTA3LjM5MSAyNzMuNTE3IDQ5My4zNDlaIiBmaWxsPSIjOEY4RjhGIi8+CjxwYXRoIG9wYWNpdHk9IjAuNCIgZD0iTTM3MC40MjIgMjE1LjQxMkwzNjcuNjQzIDIwNC43MDZDMzY3LjI3OCAyMDMuMjk4IDM2OC4xMTMgMjAxLjg1MSAzNjkuNTE1IDIwMS40NjNMMzgwLjE3NiAxOTguNTE3QzM4MS41NzggMTk4LjEyOSAzODMuMDAzIDE5OC45NTIgMzgzLjM2OCAyMDAuMzZMMzg2LjE0NyAyMTEuMDY1QzM4Ni41MTIgMjEyLjQ3MyAzODUuNjc3IDIxMy45MjEgMzg0LjI3NSAyMTQuMzA5TDM3My42MTQgMjE3LjI1NUMzNzIuMjEyIDIxNy42NDIgMzcwLjc4NyAyMTYuODIgMzcwLjQyMiAyMTUuNDEyWiIgZmlsbD0iIzhGOEY4RiIvPgo8cGF0aCBkPSJNMzMuMDUyNyAxODIuOTA5TDMwLjI3NDIgMTcyLjIwNEMyOS45MDg4IDE3MC43OTYgMzAuNzQ0NiAxNjkuMzQ4IDMyLjE0NjYgMTY4Ljk2MUw0Mi44MDcgMTY2LjAxNEM0NC4yMDkgMTY1LjYyNyA0NS42MzQyIDE2Ni40NSA0NS45OTk2IDE2Ny44NThMNDguNzc4MSAxNzguNTYzQzQ5LjE0MzUgMTc5Ljk3MSA0OC4zMDc3IDE4MS40MTkgNDYuOTA1NyAxODEuODA2TDM2LjI0NTMgMTg0Ljc1M0MzNC44NTEyIDE4NS4xNDUgMzMuNDE4MSAxODQuMzE3IDMzLjA1MjcgMTgyLjkwOVoiIGZpbGw9IiM4RjhGOEYiLz4KPHBhdGggb3BhY2l0eT0iMC40IiBkPSJNMjEzLjQxMiA1Ny4yMTE0TDIxOC42MDcgNzcuMjI3QzIxOS4zMzQgODAuMDMwMiAyMTcuNjU4IDgyLjkzMzcgMjE0Ljg2MiA4My43MTMzTDE5NC45MyA4OS4yMjIyQzE5Mi4xMzkgODkuOTkzNyAxODkuMjgxIDg4LjM0MzUgMTg4LjU0NSA4NS41MzU3TDE4My4zNSA2NS41MjAxQzE4Mi42MjMgNjIuNzE2OSAxODQuMjk5IDU5LjgxMzUgMTg3LjA5NSA1OS4wMzM5TDIwNy4wMjcgNTMuNTI1QzIwOS44MTggNTIuNzUzNSAyMTIuNjc2IDU0LjQwMzcgMjEzLjQxMiA1Ny4yMTE0WiIgZmlsbD0iIzhGOEY4RiIvPgo8cGF0aCBkPSJNMTg5LjQ3NCA0OC4yNzVMMTkyLjI1MyA1OC45ODA1QzE5Mi42MTggNjAuMzg4NCAxOTEuNzgyIDYxLjgzNjEgMTkwLjM4IDYyLjIyMzZMMTc5LjcyIDY1LjE3QzE3OC4zMTggNjUuNTU3NSAxNzYuODkzIDY0LjczNDggMTc2LjUyNyA2My4zMjY4TDE3My43NDkgNTIuNjIxNEMxNzMuMzgzIDUxLjIxMzQgMTc0LjIxOSA0OS43NjU4IDE3NS42MjEgNDkuMzc4M0wxODYuMjgxIDQ2LjQzMThDMTg3LjY3OSA0Ni4wNTI0IDE4OS4xMDQgNDYuODc1MiAxODkuNDc0IDQ4LjI3NVoiIGZpbGw9IiM4RjhGOEYiLz4KPC9nPgo8L2c+CjwvZz4KPGRlZnM+CjxjbGlwUGF0aCBpZD0iY2xpcDBfMTYyNjZfMjk0MSI+CjxwYXRoIGQ9Ik0wIDUuMzQ4MzdDMCAyLjM5NDU1IDIuMzk0NTUgMCA1LjM0ODM3IDBINDEwLjY1MkM0MTMuNjA1IDAgNDE2IDIuMzk0NTUgNDE2IDUuMzQ4MzdWMjI4LjY1MkM0MTYgMjMxLjYwNSA0MTMuNjA1IDIzNCA0MTAuNjUyIDIzNEg1LjM0ODM1QzIuMzk0NTIgMjM0IDAgMjMxLjYwNSAwIDIyOC42NTJWNS4zNDgzN1oiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+Cg==");
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 18px 36px rgba(0,0,0,0.24);
+    }
+
+    .fx-card-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .fx-logo {
+      width: 20px;
+      height: auto;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .fx-card-title {
+      margin: 0;
+      color: #fff;
+      font-family: "Nunito", "Nunito Sans", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .fx-card-meta {
+      margin: 34px 0 0;
+      color: #fff;
+      font-family: "Nunito", "Nunito Sans", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 900;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+
+    .fx-clips {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 22px;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(10, 30px);
+      gap: 9px 9px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .fx-clip {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fx-clip.used { background: var(--used); }
+    .fx-clip.available { background: var(--available); }
+
+    .fx-clip svg {
+      display: block;
+      stroke: #fff;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .fx-clip.used svg { width: 17px; height: 17px; stroke-width: 2.6; }
+    .fx-clip.available svg { width: 18px; height: 18px; stroke-width: 2; }
+
+    .fx-answer-row {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 10px;
+      padding: 16px 18px 18px;
+      border-top: 1px solid var(--panel-divider);
+    }
+
+    .fx-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 0 14px;
+      border: 1px solid #6c6c6c;
+      border-radius: 12px;
+      background: #444;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .fx-input::placeholder { color: #b6b6b6; }
+    .fx-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(157,206,163,0.22); }
+
+    .fx-result {
+      display: none;
+      margin: 0 30px 30px;
+      padding: 16px 18px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+      color: #e8e8e8;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .fx-result p { margin: 0; }
+    .fx-result p + p { margin-top: 6px; }
+    .fx-result strong { color: #fff; }
+    .fx-result span { color: var(--accent); font-weight: 900; }
+
+    .fx-next-row {
+      display: none;
+      margin-top: 18px;
+    }
+
+    .fx-summary {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      background: var(--panel);
+    }
+
+    .fx-summary h2 { margin: 0 0 10px; font-size: 15px; }
+    .fx-summary p { margin: 0; color: #e8e8e8; font-size: 13px; }
+    .fx-summary p + p { margin-top: 6px; }
+    .fx-summary span { color: var(--accent); font-weight: 900; }
+
+    @media (max-width: 720px) {
+      .fx-page { padding: 28px 16px 40px; }
+      .fx-subtitle { margin-bottom: 38px; }
+      .fx-steps { grid-template-columns: 1fr; gap: 22px; padding: 28px 24px; }
+      .fx-step-text { max-width: none; font-size: 14px; }
+      .fx-start-row { justify-content: stretch; }
+      .fx-button { width: 100%; min-height: 56px; font-size: 12px; }
+      .fx-panel-title { padding: 20px; font-size: 12px; }
+      .fx-card-area { padding: 34px 12px 30px; }
+      .fx-clip-card { width: min(100%, 360px); height: 204px; border-radius: 12px; padding: 16px 18px 18px; }
+      .fx-logo { width: 18px; margin-bottom: 10px; }
+      .fx-card-title, .fx-card-meta { font-size: 13px; }
+      .fx-card-meta { margin-top: 30px; }
+      .fx-clips { left: 18px; right: 18px; bottom: 18px; grid-template-columns: repeat(10, 24px); gap: 8px 6px; }
+      .fx-clip { width: 24px; height: 24px; }
+      .fx-clip.used svg { width: 14px; height: 14px; }
+      .fx-clip.available svg { width: 15px; height: 15px; }
+      .fx-answer-row { grid-template-columns: 1fr; padding: 22px; }
+      .fx-input { min-height: 56px; font-size: 13px; }
+    }
+
+    /* Compact sizing override */
+    .fx-page { padding: 24px 18px 32px; }
+    .fx-container { width: min(100%, 760px); }
+    .fx-eyebrow { font-family: "Nunito Sans", Arial, sans-serif; font-size: 12px; margin-bottom: 8px; }
+    .fx-title { font-family: "Nunito", "Nunito Sans", Arial, sans-serif; font-size: clamp(30px, 5vw, 42px); line-height: 1.04; margin-bottom: 14px; }
+    .fx-subtitle { font-family: "Nunito Sans", Arial, sans-serif; max-width: 720px; font-size: 18px; line-height: 1.45; margin-bottom: 34px; }
+    .fx-steps { grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 24px 28px; border-radius: 22px; margin-bottom: 16px; }
+    .fx-step-number { width: 34px; height: 34px; font-size: 16px; margin-bottom: 12px; }
+    .fx-step-text { font-family: "Nunito Sans", Arial, sans-serif; font-size: 15px; line-height: 1.35; max-width: 190px; }
+    .fx-button { min-height: 42px; padding: 0 22px; border-radius: 12px; font-family: "Nunito Sans", Arial, sans-serif; font-size: 14px; }
+    .fx-test-nav { display: flex; justify-content: flex-start; margin-bottom: 14px; }
+    .fx-back-button { min-height: 38px; padding: 0 16px; border-radius: 10px; background: transparent; color: #fff; border: 1px solid #696969; font-family: "Nunito Sans", Arial, sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .fx-back-button:hover { background: rgba(255,255,255,0.06); }
+    .fx-test-panel { border-radius: 18px; }
+    .fx-panel-title { padding: 14px 18px; font-family: "Nunito Sans", Arial, sans-serif; font-size: 14px; }
+    .fx-card-area { padding: 28px 18px 26px; }
+    .fx-answer-row { grid-template-columns: 1fr 110px; gap: 10px; padding: 16px 18px 18px; }
+    .fx-input { min-height: 42px; padding: 0 14px; border-radius: 12px; font-family: "Nunito Sans", Arial, sans-serif; font-size: 14px; }
+    .fx-result { margin: 0 18px 18px; padding: 12px 14px; border-radius: 12px; font-family: "Nunito Sans", Arial, sans-serif; font-size: 13px; }
+    .fx-summary { border-radius: 18px; padding: 16px 18px; }
+    .fx-summary h2 { font-family: "Nunito", "Nunito Sans", Arial, sans-serif; font-size: 18px; margin-bottom: 6px; }
+    .fx-summary p { font-family: "Nunito Sans", Arial, sans-serif; font-size: 14px; }
+    .fx-thank-you { margin: 0 0 10px !important; color: var(--accent) !important; font-family: "Nunito", "Nunito Sans", Arial, sans-serif !important; font-size: 20px !important; font-weight: 900 !important; }
+    @media (max-width: 720px) {
+      .fx-steps { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
+      .fx-step-text { max-width: none; font-size: 15px; }
+      .fx-answer-row { grid-template-columns: 1fr; }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="fx-page">
+    <section id="intro" class="fx-stage active">
+      <div class="fx-container">
+        <p class="fx-eyebrow">UX research</p>
+        <h1 class="fx-title">Which layout is clearer?</h1>
+        <p class="fx-subtitle">We're testing two different ways to show your clip usage. Your quick answers help us understand which one works best.</p>
+
+        <div class="fx-steps" aria-label="How the test works">
+          <div>
+            <div class="fx-step-number">1</div>
+            <p class="fx-step-text">Look at the clips</p>
+          </div>
+          <div>
+            <div class="fx-step-number">2</div>
+            <p class="fx-step-text">Answer quickly: how many clips are left?</p>
+          </div>
+          <div>
+            <div class="fx-step-number">3</div>
+            <p class="fx-step-text">We'll show you the other layout</p>
+          </div>
+        </div>
+
+        <div class="fx-start-row">
+          <button class="fx-button" type="button" onclick="startTestA()">Start</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="testArea" class="fx-stage">
+      <div class="fx-container">
+        <div class="fx-test-nav"><button class="fx-back-button" type="button" onclick="goBack()">← Back</button></div>
+        <div id="test-a" class="fx-test-panel">
+          <p class="fx-panel-title">Layout A: Used clips first, then available</p>
+          <div class="fx-card-area">
+            <div class="fx-clip-card" aria-label="Gift card with 19 of 20 clips left">
+              <div class="fx-card-header">
+                <div>
+                  <img class="fx-logo" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjEiIGhlaWdodD0iMjIiIHZpZXdCb3g9IjAgMCAyMSAyMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzE2MjY2XzI5NjcpIj4KPHBhdGggZD0iTTAuNjU4ODg2IDIxLjg3NzhINS41MTc3QzUuNzIzNTkgMjEuODc3OCA1LjkwODg5IDIxLjc3NTkgNi4wMTE4MyAyMS42MTNMMTAuMzE0OCAxNS41MDE5QzEwLjQxNzcgMTUuMzU5MyAxMC42MjM2IDE1LjM1OTMgMTAuNzI2NSAxNS41MDE5TDE1LjAyOTUgMjEuNjEzQzE1LjE1MyAyMS43NzU5IDE1LjMzODMgMjEuODc3OCAxNS41MjM2IDIxLjg3NzhIMjAuMzgyNEMyMC44NzY1IDIxLjg3NzggMjEuMTY0OCAyMS4zMjc4IDIwLjg3NjUgMjAuOTIwNEw2LjIzODI5IDAuMjg1MkM2LjExNDc2IDAuMTIyMjM3IDUuOTI5NDggMC4wMjAzODU3IDUuNzQ0MTggMC4wMjAzODU3SDAuOTY3NzFDMC40NzM1OTIgMC4wMjAzODU3IDAuMTg1MzUyIDAuNTcwMzg2IDAuNDczNTg3IDAuOTc3NzkzTDcuMjg4MyAxMC42MTNDNy4zNTAwNyAxMC42OTQ1IDcuMzUwMDcgMTAuODE2NyA3LjI4ODMgMTAuODk4MkwwLjE2NDc2MyAyMC45MjA0Qy0wLjEyMzQ3MiAyMS4zMjc4IDAuMTY0NzY4IDIxLjg3NzggMC42NTg4ODYgMjEuODc3OFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0xNS4zMzgyIDAuMDIwMzg1N0gyMC4xMTQ3QzIwLjYwODggMC4wMjAzODU3IDIwLjg5NzEgMC41NzAzODYgMjAuNjA4OCAwLjk3Nzc5M0wxNi42MTQ3IDYuNjQwNzZDMTYuMzY3NyA2Ljk4NzA1IDE1Ljg3MzUgNi45ODcwNSAxNS42MDU5IDYuNjQwNzZMMTMuMTc2NSAzLjMyMDM5QzEzLjAzMjQgMy4xMTY2OCAxMy4wMTE4IDIuODMxNSAxMy4xNzY1IDIuNjA3NDJMMTQuODIzNSAwLjI4NTJDMTQuOTQ3MSAwLjEyMjIzNyAxNS4xMzI0IDAuMDIwMzg1NyAxNS4zMzgyIDAuMDIwMzg1N1oiIGZpbGw9IndoaXRlIi8+CjwvZz4KPGRlZnM+CjxjbGlwUGF0aCBpZD0iY2xpcDBfMTYyNjZfMjk2NyI+CjxyZWN0IHdpZHRoPSIyMSIgaGVpZ2h0PSIyMiIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" alt="Flexybox" />
+                  <p class="fx-card-title">Gift card</p>
+                </div>
+                <p class="fx-card-meta">19/20 clips left</p>
+              </div>
+              <div id="clips-a" class="fx-clips"></div>
+            </div>
+          </div>
+          <div class="fx-answer-row">
+            <input class="fx-input" type="text" id="answer-a" placeholder="How many clips are left?" />
+            <button class="fx-button secondary" type="button" onclick="submitTestA()">Submit</button>
+          </div>
+          <div id="result-a" class="fx-result">
+            <p><strong>Response time:</strong> <span id="time-a">—</span></p>
+            <p><strong>Your answer:</strong> <span id="your-answer-a">—</span></p>
+          </div>
+        </div>
+
+        <div id="test-b" class="fx-test-panel" style="display:none;">
+          <p class="fx-panel-title">Layout B: Available clips first, then used</p>
+          <div class="fx-card-area">
+            <div class="fx-clip-card" aria-label="Gift card with 19 of 20 clips left">
+              <div class="fx-card-header">
+                <div>
+                  <img class="fx-logo" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjEiIGhlaWdodD0iMjIiIHZpZXdCb3g9IjAgMCAyMSAyMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzE2MjY2XzI5NjcpIj4KPHBhdGggZD0iTTAuNjU4ODg2IDIxLjg3NzhINS41MTc3QzUuNzIzNTkgMjEuODc3OCA1LjkwODg5IDIxLjc3NTkgNi4wMTE4MyAyMS42MTNMMTAuMzE0OCAxNS41MDE5QzEwLjQxNzcgMTUuMzU5MyAxMC42MjM2IDE1LjM1OTMgMTAuNzI2NSAxNS41MDE5TDE1LjAyOTUgMjEuNjEzQzE1LjE1MyAyMS43NzU5IDE1LjMzODMgMjEuODc3OCAxNS41MjM2IDIxLjg3NzhIMjAuMzgyNEMyMC44NzY1IDIxLjg3NzggMjEuMTY0OCAyMS4zMjc4IDIwLjg3NjUgMjAuOTIwNEw2LjIzODI5IDAuMjg1MkM2LjExNDc2IDAuMTIyMjM3IDUuOTI5NDggMC4wMjAzODU3IDUuNzQ0MTggMC4wMjAzODU3SDAuOTY3NzFDMC40NzM1OTIgMC4wMjAzODU3IDAuMTg1MzUyIDAuNTcwMzg2IDAuNDczNTg3IDAuOTc3NzkzTDcuMjg4MyAxMC42MTNDNy4zNTAwNyAxMC42OTQ1IDcuMzUwMDcgMTAuODE2NyA3LjI4ODMgMTAuODk4MkwwLjE2NDc2MyAyMC45MjA0Qy0wLjEyMzQ3MiAyMS4zMjc4IDAuMTY0NzY4IDIxLjg3NzggMC42NTg4ODYgMjEuODc3OFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0xNS4zMzgyIDAuMDIwMzg1N0gyMC4xMTQ3QzIwLjYwODggMC4wMjAzODU3IDIwLjg5NzEgMC41NzAzODYgMjAuNjA4OCAwLjk3Nzc5M0wxNi42MTQ3IDYuNjQwNzZDMTYuMzY3NyA2Ljk4NzA1IDE1Ljg3MzUgNi45ODcwNSAxNS42MDU5IDYuNjQwNzZMMTMuMTc2NSAzLjMyMDM5QzEzLjAzMjQgMy4xMTY2OCAxMy4wMTE4IDIuODMxNSAxMy4xNzY1IDIuNjA3NDJMMTQuODIzNSAwLjI4NTJDMTQuOTQ3MSAwLjEyMjIzNyAxNS4xMzI0IDAuMDIwMzg1NyAxNS4zMzgyIDAuMDIwMzg1N1oiIGZpbGw9IndoaXRlIi8+CjwvZz4KPGRlZnM+CjxjbGlwUGF0aCBpZD0iY2xpcDBfMTYyNjZfMjk2NyI+CjxyZWN0IHdpZHRoPSIyMSIgaGVpZ2h0PSIyMiIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" alt="Flexybox" />
+                  <p class="fx-card-title">Gift card</p>
+                </div>
+                <p class="fx-card-meta">19/20 clips left</p>
+              </div>
+              <div id="clips-b" class="fx-clips"></div>
+            </div>
+          </div>
+          <div class="fx-answer-row">
+            <input class="fx-input" type="text" id="answer-b" placeholder="How many clips are left?" />
+            <button class="fx-button secondary" type="button" onclick="submitTestB()">Submit</button>
+          </div>
+          <div id="result-b" class="fx-result">
+            <p><strong>Response time:</strong> <span id="time-b">—</span></p>
+            <p><strong>Your answer:</strong> <span id="your-answer-b">—</span></p>
+          </div>
+        </div>
+
+        <div id="next-row" class="fx-next-row">
+          <button class="fx-button" type="button" onclick="startTestB()">Show the other layout</button>
+        </div>
+
+        <div id="summary" class="fx-summary">
+          <p class="fx-thank-you">Thank you for participating!</p>
+          <h2>Test results</h2>
+          <p>Layout A, used → available: <span id="summary-a">—</span></p>
+          <p>Layout B, available → used: <span id="summary-b">—</span></p>
+          <div style="margin-top:14px;">
+            <button class="fx-button" type="button" onclick="goBack()">Back to start</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const beanIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.1 4.4C5.7 6.1 4.6 9.5 5.5 13.1c1.1 4.2 4.5 6.9 8.1 6.1 3.6-.8 5.7-4.9 4.8-9.1-.9-4.2-4.5-6.9-8.1-6.1-.8.2-1.5.5-2.2.9Z"/><path d="M14.8 4.8c-2.9 2-3.9 4.7-3 7.7.7 2.2-.1 4.2-2.4 5.9"/></svg>';
+    const slashIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/></svg>';
+    let testState = { a: null, b: null };
+    let startTimes = { a: null, b: null };
+
+    function clip(type) {
+      return '<span class="fx-clip ' + type + '">' + (type === 'used' ? slashIcon : beanIcon) + '</span>';
+    }
+
+    function renderClips() {
+      document.getElementById('clips-a').innerHTML = clip('used') + Array(19).fill(clip('available')).join('');
+      document.getElementById('clips-b').innerHTML = Array(19).fill(clip('available')).join('') + clip('used');
+    }
+
+    function goBack() {
+      showStage('intro');
+      document.getElementById('test-a').style.display = 'block';
+      document.getElementById('test-b').style.display = 'none';
+      document.getElementById('next-row').style.display = 'none';
+      document.getElementById('summary').style.display = 'none';
+      document.getElementById('result-a').style.display = 'none';
+      document.getElementById('result-b').style.display = 'none';
+      document.getElementById('answer-a').value = '';
+      document.getElementById('answer-b').value = '';
+      testState = { a: null, b: null };
+      startTimes = { a: null, b: null };
+    }
+
+    function showStage(id) {
+      document.querySelectorAll('.fx-stage').forEach(stage => stage.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function startTestA() {
+      renderClips();
+      showStage('testArea');
+      document.getElementById('test-a').style.display = 'block';
+      document.getElementById('test-b').style.display = 'none';
+      document.getElementById('next-row').style.display = 'none';
+      startTimes.a = Date.now();
+      setTimeout(() => document.getElementById('answer-a').focus(), 50);
+    }
+
+    function startTestB() {
+      renderClips();
+      document.getElementById('test-a').style.display = 'none';
+      document.getElementById('test-b').style.display = 'block';
+      document.getElementById('next-row').style.display = 'none';
+      startTimes.b = Date.now();
+      window.scrollTo(0, 0);
+      setTimeout(() => document.getElementById('answer-b').focus(), 50);
+    }
+
+    function submitTestA() {
+      const elapsed = ((Date.now() - startTimes.a) / 1000).toFixed(2);
+      const answer = document.getElementById('answer-a').value;
+      testState.a = { time: elapsed, answer };
+      document.getElementById('time-a').textContent = elapsed + 's';
+      document.getElementById('your-answer-a').textContent = answer || '(no answer)';
+      document.getElementById('result-a').style.display = 'block';
+      document.getElementById('next-row').style.display = 'block';
+    }
+
+    function submitTestB() {
+      const elapsed = ((Date.now() - startTimes.b) / 1000).toFixed(2);
+      const answer = document.getElementById('answer-b').value;
+      testState.b = { time: elapsed, answer };
+      document.getElementById('time-b').textContent = elapsed + 's';
+      document.getElementById('your-answer-b').textContent = answer || '(no answer)';
+      document.getElementById('result-b').style.display = 'block';
+      document.getElementById('summary-a').textContent = testState.a ? testState.a.time + 's (' + testState.a.answer + ')' : '—';
+      document.getElementById('summary-b').textContent = testState.b.time + 's (' + testState.b.answer + ')';
+      document.getElementById('summary').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
