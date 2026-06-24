@@ -454,6 +454,7 @@
           <h2>Test results</h2>
           <p>Layout A, used → available: <span id="summary-a">—</span></p>
           <p>Layout B, available → used: <span id="summary-b">—</span></p>
+          <p id="formspree-status" style="margin-top:10px;">Sending results...</p>
           <div style="margin-top:14px;">
             <button class="fx-button" type="button" onclick="goBack()">Back to start</button>
           </div>
@@ -465,6 +466,7 @@
   <script>
     const beanIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.1 4.4C5.7 6.1 4.6 9.5 5.5 13.1c1.1 4.2 4.5 6.9 8.1 6.1 3.6-.8 5.7-4.9 4.8-9.1-.9-4.2-4.5-6.9-8.1-6.1-.8.2-1.5.5-2.2.9Z"/><path d="M14.8 4.8c-2.9 2-3.9 4.7-3 7.7.7 2.2-.1 4.2-2.4 5.9"/></svg>';
     const slashIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/></svg>';
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/xzdlzryb";
     let testState = { a: null, b: null };
     let startTimes = { a: null, b: null };
 
@@ -517,6 +519,42 @@
       setTimeout(() => document.getElementById('answer-b').focus(), 50);
     }
 
+    async function sendResultsToFormspree() {
+      const status = document.getElementById('formspree-status');
+      status.textContent = 'Sending results...';
+
+      const payload = {
+        test_name: 'Clip layout clarity test',
+        page_url: window.location.href,
+        completed_at: new Date().toISOString(),
+        layout_a_name: 'Layout A: used clips first, then available',
+        layout_a_answer: testState.a ? testState.a.answer : '',
+        layout_a_response_time_seconds: testState.a ? testState.a.time : '',
+        layout_b_name: 'Layout B: available clips first, then used',
+        layout_b_answer: testState.b ? testState.b.answer : '',
+        layout_b_response_time_seconds: testState.b ? testState.b.time : ''
+      };
+
+      try {
+        const response = await fetch(FORMSPREE_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          status.textContent = 'Your answers were submitted. Thank you!';
+        } else {
+          status.textContent = 'The answers were saved on screen, but submission failed. Please tell the organizer.';
+        }
+      } catch (error) {
+        status.textContent = 'The answers were saved on screen, but submission failed. Please tell the organizer.';
+      }
+    }
+
     function submitTestA() {
       const elapsed = ((Date.now() - startTimes.a) / 1000).toFixed(2);
       const answer = document.getElementById('answer-a').value;
@@ -537,6 +575,7 @@
       document.getElementById('summary-a').textContent = testState.a ? testState.a.time + 's (' + testState.a.answer + ')' : '—';
       document.getElementById('summary-b').textContent = testState.b.time + 's (' + testState.b.answer + ')';
       document.getElementById('summary').style.display = 'block';
+      sendResultsToFormspree();
     }
   </script>
 </body>
